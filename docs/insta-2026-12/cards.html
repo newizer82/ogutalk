@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>오구톡 카드뉴스 2026-12</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@500;700;900&display=swap" rel="stylesheet">
+<!-- 1080×1350 (4:5). 한 장씩 뽑는다: cards.html?n=3  (render.py 가 1~7 을 PNG 로) -->
+<style>
+  :root { --orange:#F27F45; --orange2:#FF6B2C; --leaf:#7DBF5A; --ink:#2B1D14; --sub:#7A6656; --cream:#FFF8EE; }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  html,body { width:1080px; height:1350px; overflow:hidden; background:var(--cream); }
+  body { font-family:'Noto Sans KR','Malgun Gothic',sans-serif; color:var(--ink); word-break:keep-all; }
+  .card { display:none; position:relative; width:1080px; height:1350px; padding:96px 88px;
+          background:linear-gradient(180deg,#FFFCF6 0%,#FFF3E2 70%,#FFD9B5 100%); overflow:hidden; }
+  .card.on { display:block; }
+  .top { display:flex; justify-content:space-between; align-items:center; margin-bottom:64px; }
+  .tag { display:inline-flex; align-items:center; gap:12px; padding:12px 26px; border-radius:999px;
+         background:#fff; border:3px solid #FBD3B6; color:var(--orange); font-weight:900; font-size:32px; }
+  .page { color:#C9AE97; font-weight:700; font-size:30px; }
+  h1 { font-size:92px; line-height:1.22; font-weight:900; letter-spacing:-3px; }
+  h1 em { font-style:normal; color:var(--orange2); }
+  .sub { margin-top:32px; font-size:40px; line-height:1.5; color:var(--sub); font-weight:500; letter-spacing:-1px; }
+  .ogu { position:absolute; }
+  .time { font-size:200px; font-weight:900; letter-spacing:-8px; line-height:1;
+          background:linear-gradient(135deg,#FF6B2C,#E8762C); -webkit-background-clip:text; color:transparent; }
+
+  /* 알람 팝업 모형 — AlarmPopup.jsx 의 색을 그대로 쓴다 (팝업만 어두운 화면) */
+  .popup { position:absolute; left:88px; right:88px; top:660px; border-radius:56px; padding:44px 48px;
+           background:linear-gradient(180deg,#1e293b,#080f1e); border:3px solid rgba(255,107,44,.35);
+           box-shadow:0 30px 80px rgba(120,50,10,.28); text-align:center; color:#e8eaf0; }
+  .popup .ptime { font-size:110px; font-weight:900; letter-spacing:-4px; line-height:1;
+                  background:linear-gradient(135deg,#FF6B2C,#E8762C); -webkit-background-clip:text; color:transparent; }
+  .popup .pcall { color:#9aa3b8; font-size:34px; font-weight:700; margin:16px 0 36px; }
+  .pbox { text-align:left; border-radius:34px; padding:30px 34px; background:rgba(255,255,255,.06);
+          border:2px solid rgba(255,255,255,.12); }
+  .plabel { font-size:26px; font-weight:900; margin-bottom:10px; }
+  .ptitle { font-size:40px; font-weight:700; line-height:1.35; }
+  .phint { font-size:27px; color:#8b93a7; margin-top:8px; }
+  .grid4 { display:grid; grid-template-columns:1fr 1fr; gap:20px; }
+  .grid4 div { padding:30px 0; border-radius:28px; background:rgba(255,255,255,.06);
+               border:2px solid rgba(255,255,255,.12); font-size:34px; font-weight:700; color:#cbd5e1; }
+  .grid4 .sel { color:#34d399; border-color:#34d399; background:rgba(52,211,153,.14); }
+  .btn { margin-top:22px; padding:22px 0; border-radius:24px; text-align:center; font-size:30px; font-weight:900;
+         border:2px solid rgba(125,211,192,.4); background:rgba(125,211,192,.14); color:#9BE7D6; }
+  .note { position:absolute; left:88px; bottom:40px; font-size:22px; color:#B79C86; }
+
+  /* 미션 카드 — 앱 본 화면은 흰 테마 */
+  .missions { position:absolute; left:88px; right:88px; bottom:120px; background:#fff; border-radius:48px;
+              padding:48px 48px 24px; box-shadow:0 24px 70px rgba(150,80,20,.16); border:2px solid #FCE3CF; }
+  .missions .mh { font-size:34px; font-weight:900; color:var(--orange); margin-bottom:22px; }
+  .mrow { display:flex; align-items:center; gap:26px; padding:26px 0; border-top:2px solid #F6EDE4; }
+  .mrow:first-of-type { border-top:none; }
+  .mchip { flex-shrink:0; width:150px; padding:12px 0; border-radius:999px; text-align:center;
+           font-size:28px; font-weight:900; background:#FFF1E6; color:var(--orange2); }
+  .mtext { font-size:38px; font-weight:700; letter-spacing:-1px; }
+  .box { width:56px; height:56px; margin-left:auto; flex-shrink:0; border-radius:16px; border:4px solid #F2C9A8; }
+
+  .qr { position:absolute; right:88px; bottom:96px; width:300px; padding:22px; background:#fff; border-radius:36px;
+        box-shadow:0 20px 50px rgba(150,80,20,.18); text-align:center; }
+  .qr img { width:256px; height:256px; display:block; }
+  .qr span { display:block; margin-top:10px; font-size:24px; font-weight:700; color:var(--sub); }
+  .cta { position:absolute; left:88px; bottom:118px; width:584px; padding:34px 36px; border-radius:36px;
+         background:var(--orange2); color:#fff; font-size:35px; font-weight:900; line-height:1.4; }
+  .cta small { display:block; font-size:28px; font-weight:700; opacity:.9; margin-top:6px; }
+
+  /* 실제 앱 캡처 (2026-11-27, 우선심사 증빙과 같은 화면) */
+  .shot { position:absolute; background:#fff; border-radius:40px; overflow:hidden;
+          border:2px solid #F3E1CF; box-shadow:0 28px 70px rgba(150,80,20,.20); }
+  .shot img { display:block; width:100%; }
+  .mini { position:absolute; width:210px; filter:drop-shadow(0 14px 24px rgba(150,80,20,.25)); }
+  .chips { position:absolute; left:88px; right:88px; display:flex; gap:20px; }
+  .chips div { flex:1; padding:30px 0; border-radius:32px; background:#fff; border:2px solid #FCE3CF; text-align:center;
+               font-size:36px; font-weight:900; color:var(--orange2); box-shadow:0 14px 34px rgba(150,80,20,.10); }
+  .chips small { display:block; margin-top:6px; font-size:24px; font-weight:700; color:var(--sub); }
+</style>
+</head>
+<body>
+
+<!-- 1 표지 -->
+<section class="card" id="c1">
+  <div class="top"><span class="tag">⏰ 오구톡 · OGUTALK</span><span class="page">1 / 7</span></div>
+  <h1>방금 1시간,<br><em>어디 갔어요?</em></h1>
+  <p class="sub">매시 59분, 오구가 1분만 불러요</p>
+  <div class="time" style="position:absolute;left:80px;bottom:170px;font-size:170px;">10:59</div>
+  <img class="ogu" src="../../brand/main/ogu-main.png" style="right:30px;bottom:90px;width:480px;">
+</section>
+
+<!-- 2 공감 -->
+<section class="card" id="c2">
+  <div class="top"><span class="tag">⏰ 오구톡</span><span class="page">2 / 7</span></div>
+  <h1>알람은 많은데<br><em>하루는 흘러가요</em></h1>
+  <p class="sub">정각엔 이미 늦어요.<br>1분 전에 알려야 다음 1시간을 바꿀 수 있어요</p>
+  <!-- 분침이 59분을 가리키는 시계 -->
+  <svg style="position:absolute;left:50%;bottom:110px;transform:translateX(-50%)" width="560" height="560" viewBox="0 0 200 200">
+    <circle cx="100" cy="100" r="92" fill="#F57F43"/>
+    <circle cx="100" cy="100" r="74" fill="#FEF6E8"/>
+    <g stroke="#F8B48A" stroke-width="5" stroke-linecap="round">
+      <line x1="100" y1="34" x2="100" y2="46"/><line x1="166" y1="100" x2="154" y2="100"/>
+      <line x1="100" y1="166" x2="100" y2="154"/><line x1="34" y1="100" x2="46" y2="100"/>
+    </g>
+    <g stroke="#F27F45" stroke-width="8" stroke-linecap="round">
+      <line x1="100" y1="100" x2="94" y2="42" />           <!-- 분침: 59분 -->
+      <line x1="100" y1="100" x2="81" y2="67" />           <!-- 시침: 11시 직전 -->
+    </g>
+    <circle cx="100" cy="100" r="9" fill="#F27F45"/>
+    <text x="100" y="28" text-anchor="middle" font-size="15" font-weight="900" fill="#fff" font-family="Noto Sans KR">59</text>
+  </svg>
+</section>
+
+<!-- 3 59분 알람 -->
+<section class="card" id="c3">
+  <div class="top"><span class="tag">⏰ 59분 알람</span><span class="page">3 / 7</span></div>
+  <h1>딩—<br><em>"오구! 곧 11시예요"</em></h1>
+  <p class="sub">정각 1분 전, 짧은 소리 한 번.<br>울릴 시간은 내가 골라요</p>
+  <div class="shot" style="left:130px;top:650px;width:820px;"><img src="shots/alarm-hours.png"></div>
+  <img class="mini" src="../../brand/main/ogu-main.png" style="right:24px;top:1150px;width:190px;">
+</section>
+
+<!-- 4 일정 -->
+<section class="card" id="c4">
+  <div class="top"><span class="tag">📅 일정 관리</span><span class="page">4 / 7</span></div>
+  <h1>약속은 달력에,<br><em>루틴은 알람에</em></h1>
+  <p class="sub">폰 캘린더 일정도 함께 보여요.<br>매일 할 일은 시간 맞춰 알려드려요</p>
+  <div class="shot" style="left:70px;top:640px;width:500px;transform:rotate(-2deg);"><img src="shots/calendar.png"></div>
+  <div class="shot" style="right:60px;top:820px;width:540px;transform:rotate(2.5deg);"><img src="shots/custom-alarms.png"></div>
+</section>
+
+<!-- 5 AI -->
+<section class="card" id="c5">
+  <div class="top"><span class="tag">🤖 AI 활용</span><span class="page">5 / 7</span></div>
+  <h1>이 시간에 딱 맞는<br><em>질문 하나</em></h1>
+  <p class="sub">알람이 질문을 골라 내 폰의 AI 앱으로 건네요.<br>Gemini · ChatGPT · Claude 어느 것이든</p>
+  <div class="shot" style="left:100px;top:660px;width:880px;"><img src="shots/ai-bridge.png"></div>
+  <img class="mini" src="../../brand/main/ogu-main.png" style="right:50px;top:1150px;width:190px;">
+</section>
+
+<!-- 6 미션 -->
+<section class="card" id="c6">
+  <div class="top"><span class="tag">🎯 오늘의 미션</span><span class="page">6 / 7</span></div>
+  <h1>5분이면 되는<br><em>오늘의 미션 3개</em></h1>
+  <p class="sub">몸 하나, 정리 하나, 머리 하나.<br>매일 새로 골라 드려요</p>
+  <div class="shot" style="left:100px;top:670px;width:880px;"><img src="shots/mission.png"></div>
+  <div class="chips" style="top:1000px;">
+    <div>🏃 몸<small>찬물 한 컵</small></div><div>🧹 정리<small>스크린샷 10장</small></div><div>🧠 머리<small>한 줄 요약</small></div>
+  </div>
+  <img class="mini" src="../../brand/main/ogu-main.png" style="left:445px;top:1150px;width:190px;">
+</section>
+
+<!-- 7 CTA -->
+<section class="card" id="c7">
+  <div class="top"><span class="tag">⏰ 오구톡 · OGUTALK</span><span class="page">7 / 7</span></div>
+  <h1>다음 59분부터<br><em>시작해요</em></h1>
+  <p class="sub">매시 59분, 1분만.<br>내 하루가 조금씩 자라요 🌱</p>
+  <img class="ogu" src="../../brand/main/ogu-main.png" style="left:250px;top:610px;width:360px;">
+  <div class="cta">플레이스토어에서 "오구톡" 검색<small>프로필 링크에서도 받을 수 있어요 👆</small></div>
+  <div class="qr"><img src="../../public/qr-playstore.png" alt=""><span>QR로 바로 설치</span></div>
+</section>
+
+<script>
+  const n = new URLSearchParams(location.search).get('n') || '1'
+  document.getElementById('c' + n).classList.add('on')
+</script>
+</body>
+</html>
