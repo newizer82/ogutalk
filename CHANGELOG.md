@@ -4,7 +4,7 @@
 
 ---
 
-## [Unreleased]
+## [1.23.1] — 2026-12-04  (versionCode 58)
 
 ### Added
 - **윈클리니 서비스 앱 배너** — "우리 집 창문 청소, AI 1분 진단" → app.wincleany.co.kr.
