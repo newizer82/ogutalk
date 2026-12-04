@@ -211,8 +211,10 @@ export default function AlarmPopup({
                     : null
                 })}
               </div>
+              {/* 셋이 다 "N시간 NN분" 이면 360px 에서 한 줄을 넘는다 → 넘치면 다음 줄로 (잘리면 소통이 사라졌다) */}
               <div style={{
-                display: 'flex', justifyContent: 'space-between', marginTop: 8, gap: 6,
+                display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', marginTop: 8,
+                columnGap: 10, rowGap: 4,
                 color: '#9aa3b8', fontSize: 11.5, fontVariantNumeric: 'tabular-nums',
               }}>
                 {['produce', 'consume', 'connect'].map(g => (

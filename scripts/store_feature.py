@@ -1,15 +1,18 @@
 # -*- coding: utf-8 -*-
 """Play 그래픽 이미지(1024x500) — 스토어 상단에 걸리는 한 장.
 
-python scripts/store_feature.py <출력png> [a|b|c]
+python scripts/store_feature.py <출력png> [a|b|c|d]
 
-마스코트(promo-bg.png 의 시계 캐릭터)는 쓰지 않는다. 귀여운 그림은
-"알림 장난감" 으로 읽히고, 이 앱이 파는 것은 능동적 시간 관리다.
+2026-12-04 부터 메인 캐릭터는 3D 윙크 오구(brand/main/ogu-main.png)다 — 대표가 직접 골랐다.
+예전에는 "귀여운 그림은 알림 장난감으로 읽힌다" 며 마스코트를 뺐는데, 그래서 d 안은
+캐릭터를 실제 앱 화면 옆에 둔다. 귀여움은 캐릭터가, 쓸모는 화면이 말한다.
+캐릭터는 다시 그리지 않고 오려 둔 컷을 그대로 합성한다.
 
-오른쪽 자리를 셋 중 하나로 채운다 (기본 c):
+오른쪽 자리를 넷 중 하나로 채운다 (기본 d):
   a  큰 59 숫자 — 첫 칩("매시 59분 알람")과 같은 말을 두 번 한다
   b  시계 눈금 — 깔끔하지만 추상적인 문구에 추상적인 그림이라 남는 게 없다
   c  실제 앱 화면 — "생산성 UP" 이 무엇으로 뒷받침되는지 옆에서 바로 보인다
+  d  c + 메인 캐릭터 — 화면 카드 왼쪽 아래에 오구가 걸터앉는다
 
 문구는 능동형으로 쓴다. "시간 가는 줄 모르는 당신에게" 는 사용자를
 탓하는 말이고, 설치 버튼을 누를 이유가 되지 못한다.
@@ -30,7 +33,9 @@ SUB   = '능동적 시간관리, 생산성 UP'
 # 제목이 브랜드명이라 59분이 빠진다 → 첫 칩이 그 자리를 메운다
 CHIPS = ('매시 59분 알람', '자동 기록', 'AI 질문')
 
-SHOT = 'store/s2-home-src.png'   # 없으면 c 안은 건너뛴다
+SHOT = 'store/s2-home-src.png'   # scripts/store-capture.mjs 로 찍은 홈 (1080×2340)
+CROP = (52, 224, 1028, 1164)     # 그 안의 하루 시계 카드. 홈 레이아웃이 바뀌면 같이 고친다
+OGU  = 'brand/main/ogu-main.png'  # 메인 캐릭터 (투명 배경)
 
 FONT_BD = r'C:\Windows\Fonts\malgunbd.ttf'
 FONT_RG = r'C:\Windows\Fonts\malgun.ttf'
@@ -81,11 +86,10 @@ def right_dial(canvas):
     canvas.alpha_composite(layer)
 
 
-def right_screen(canvas):
+def right_screen(canvas, h=400):
     """c — 실제 화면. 지어낸 그림보다 쌓인 점수가 설득력이 있다"""
     src = Image.open(SHOT).convert('RGB')
-    shot = src.crop((60, 300, src.width - 60, 1440))      # 오구 지수 카드 + 오늘 내 시간
-    h = 400
+    shot = src.crop(CROP)                                   # 홈 히어로 — 하루 시계 카드 한 장
     shot = shot.resize((round(shot.width * h / shot.height), h), Image.LANCZOS)
 
     mask = Image.new('L', shot.size, 0)
@@ -93,20 +97,36 @@ def right_screen(canvas):
     card = shot.convert('RGBA')
     card.putalpha(mask)
 
-    x, y = W - shot.width - 48, (H - h) // 2
+    x, y = W - shot.width - 40, (H - h) // 2
     shadow = Image.new('RGBA', (W, H), (0, 0, 0, 0))
     ImageDraw.Draw(shadow).rounded_rectangle(
         [x + 4, y + 10, x + shot.width + 4, y + h + 10], 22, fill=(180, 120, 80, 70))
     canvas.alpha_composite(shadow.filter(ImageFilter.GaussianBlur(14)))
     canvas.alpha_composite(card.convert('RGBA'), (x, y))
+    return x
 
 
-RIGHT = {'a': right_number, 'b': right_dial, 'c': right_screen}
+def right_screen_ogu(canvas):
+    """d — 화면 카드 + 오구. 카드 왼쪽 아래 모서리에 겹쳐 둔다 (카드 안 숫자를 가리지 않는 자리)"""
+    card_x = right_screen(canvas, h=360)
+    ogu = Image.open(OGU).convert('RGBA')
+    h = 205
+    ogu = ogu.resize((round(ogu.width * h / ogu.height), h), Image.LANCZOS)
+    # 왼쪽 글자 묶음(~470px)과 카드 사이 — 카드 모서리에 반쯤 걸친다
+    x, y = card_x - round(ogu.width * 0.62), H - h - 18
+    a = ogu.getchannel('A').filter(ImageFilter.GaussianBlur(10))
+    shadow = Image.new('RGBA', ogu.size, (150, 80, 30, 0))
+    shadow.putalpha(a.point(lambda v: v * 0.35))
+    canvas.alpha_composite(shadow, (x + 6, y + 10))
+    canvas.alpha_composite(ogu, (x, y))
+
+
+RIGHT = {'a': right_number, 'b': right_dial, 'c': right_screen, 'd': right_screen_ogu}
 
 
 def main():
     out = sys.argv[1] if len(sys.argv) > 1 else 'store/feature-1024x500.png'
-    variant = (sys.argv[2] if len(sys.argv) > 2 else 'c').lower()
+    variant = (sys.argv[2] if len(sys.argv) > 2 else 'd').lower()
 
     base = Image.new('RGB', (W, H), CREAM)
     a, tint = glow((W, H), (900, 470), 420, (255, 150, 80))
@@ -116,16 +136,18 @@ def main():
 
     draw = ImageDraw.Draw(canvas)
     draw.text((56, 132), TITLE, font=ImageFont.truetype(FONT_BD, 96), fill=INK)
-    draw.text((60, 258), SUB, font=ImageFont.truetype(FONT_RG, 40), fill=INK_SUB)
+    # d 안은 캐릭터 자리가 필요해 부제·칩을 조금 줄인다 (글자 묶음이 470px 안에 들어오게)
+    small = variant == 'd'
+    draw.text((60, 258), SUB, font=ImageFont.truetype(FONT_RG, 33 if small else 40), fill=INK_SUB)
 
-    f = ImageFont.truetype(FONT_BD, 25)
-    x = 58
+    f = ImageFont.truetype(FONT_BD, 21 if small else 25)
+    x, cy, ch, pad, gap = 58, 330, (42 if small else 48), (14 if small else 17), (9 if small else 11)
     for label in CHIPS:
         x0, y0, x1, y1 = draw.textbbox((0, 0), label, font=f)
-        w = (x1 - x0) + 34
-        draw.rounded_rectangle([x, 340, x + w, 340 + 48], 24, fill=(255, 255, 255), outline=LINE)
-        draw.text((x + 17 - x0, 340 + 11 - y0), label, font=f, fill=ORANGE)
-        x += w + 11
+        w = (x1 - x0) + pad * 2
+        draw.rounded_rectangle([x, cy, x + w, cy + ch], ch // 2, fill=(255, 255, 255), outline=LINE)
+        draw.text((x + pad - x0, cy + (ch - (y1 - y0)) / 2 - y0), label, font=f, fill=ORANGE)
+        x += w + gap
 
     canvas.convert('RGB').save(out, 'PNG', optimize=True)
     print(out, variant)

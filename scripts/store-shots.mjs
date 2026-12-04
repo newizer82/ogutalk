@@ -24,8 +24,8 @@ if (!SRC) throw new Error('사용법: node scripts/store-shots.mjs <캡처폴더
  *   top    — 스크롤이 끝까지 가서 맨 위가 카드 중간에 걸릴 때
  */
 export const SHOTS = [
-  { file: 's1-alarm.png',    title: '매시 59분, 오구!',        sub: '울릴 시간대는 내가 고릅니다' },
-  { file: 's2-home.png',     title: '안 적어도 알아요',          sub: '폰 쓴 시간을 자동으로 재드려요' },
+  { file: 's1-alarm.png',    title: '매시 59분, 오구!',        sub: '지난 한 시간과 다음 한 가지를 한 장에' },
+  { file: 's2-home.png',     title: '하루가 시계로 채워져요',     sub: '59분 알람이 울릴 때마다 한 칸씩' },
   // 아직 못 찍음 — :59 에만 뜬다. 찍으면 s3-alarm-ai.png 로 넣으면 이 자리에 들어간다
   { file: 's3-alarm-ai.png', title: '알람에서 바로 AI에게',      sub: '지금 물어볼 것 한 장을 드려요' },
   { file: 's4-report.png',   title: '오늘 하루를 100점으로',     sub: '성장·균형·실행 세 가지로' },
@@ -47,8 +47,11 @@ for (const [i, s] of SHOTS.entries()) {
   if (!fs.existsSync(src)) { console.log(`  건너뜀 (없음)  ${s.file}`); continue }
   const out = path.join(OUT, `${String(i + 1).padStart(2, '0')}-${s.file}`)
   // 광고가 섞인 캡처(로그아웃 상태)면 --ad 를 붙여 더 많이 잘라낸다
-  const nav = s.cut?.bottom ?? (process.argv.includes('--ad') ? 560 : 165)
-  execFileSync('python', [PY, src, out, s.title, s.sub, String(nav), String(s.cut?.top ?? 0)],
+  // --web: 폰이 아니라 store-capture.mjs 로 찍은 캡처 — 상태바·내비바가 없으니 자르지 않는다
+  const web = process.argv.includes('--web')
+  const nav = s.cut?.bottom ?? (web ? 0 : process.argv.includes('--ad') ? 560 : 165)
+  const top = (s.cut?.top ?? 0) - (web ? 96 : 0)
+  execFileSync('python', [PY, src, out, s.title, s.sub, String(nav), String(top)],
     { stdio: 'inherit' })
   console.log(`  ✓ ${out}  ${s.title}`)
   n++

@@ -57,6 +57,15 @@ export const DEFAULT_BANNERS = [
     sort: 15,
   },
   {
+    // 윈클리니 서비스 앱 — 아파트를 고르면 창문 청소 방법을 진단해 주고, 주문·예약까지 된다
+    id: 'wincleany-app',
+    kind: 'store',
+    emoji: '🪟',
+    text: '우리 집 창문 청소, AI 1분 진단',
+    action: { url: 'https://app.wincleany.co.kr' },
+    sort: 16,
+  },
+  {
     id: 'auto-record',
     kind: 'tip',
     emoji: '⏱️',
