@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>오구톡 릴스 글자판</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@500;700;900&display=swap" rel="stylesheet">
+<!-- 릴스(1080×1920) 장면별 글자판. 배경은 투명 — make_reel.py 가 배경·캡처·오구를 아래위에 깐다.
+     인스타 화면 위 250px·아래 350px 은 버튼에 가리므로 글자는 300~1550 안에만 둔다. -->
+<style>
+  * { box-sizing:border-box; margin:0; padding:0; }
+  html,body { width:1080px; height:1920px; background:transparent; overflow:hidden; }
+  body { font-family:'Noto Sans KR','Malgun Gothic',sans-serif; color:#2B1D14; word-break:keep-all; }
+  .p { display:none; position:relative; width:1080px; height:1920px; padding:300px 84px 0; }
+  .p.on { display:block; }
+  .tag { display:inline-block; padding:12px 28px; border-radius:999px; background:#fff; border:3px solid #FBD3B6;
+         color:#F27F45; font-weight:900; font-size:34px; }
+  h1 { margin-top:34px; font-size:96px; line-height:1.2; font-weight:900; letter-spacing:-3px; }
+  h1 em { font-style:normal; color:#FF6B2C; }
+  .sub { margin-top:26px; font-size:42px; line-height:1.45; color:#7A6656; font-weight:500; letter-spacing:-1px; }
+  .time { position:absolute; left:0; right:0; top:760px; text-align:center; font-size:250px; font-weight:900; letter-spacing:-10px;
+          background:linear-gradient(135deg,#FF6B2C,#E8762C); -webkit-background-clip:text; color:transparent; }
+  .chips { position:absolute; left:84px; right:84px; top:1150px; display:flex; gap:22px; }
+  .chips div { flex:1; padding:34px 0; border-radius:34px; background:#fff; border:2px solid #FCE3CF; text-align:center;
+               font-size:40px; font-weight:900; color:#FF6B2C; box-shadow:0 14px 34px rgba(150,80,20,.10); }
+  .chips small { display:block; margin-top:8px; font-size:27px; font-weight:700; color:#7A6656; }
+  .cta { position:absolute; left:84px; right:84px; top:1290px; padding:40px 0; border-radius:44px; text-align:center;
+         background:#FF6B2C; color:#fff; font-size:50px; font-weight:900; box-shadow:0 20px 50px rgba(255,107,44,.35); }
+  .cta small { display:block; margin-top:8px; font-size:32px; font-weight:700; opacity:.92; }
+</style>
+</head>
+<body>
+<div class="p" id="s1"><span class="tag">⏰ 오구톡 · OGUTALK</span><h1>방금 1시간,<br><em>어디 갔어요?</em></h1></div>
+<div class="p" id="t58"><div class="time">10:58</div></div>
+<div class="p" id="t59"><div class="time">10:59</div></div>
+<div class="p" id="s2"><span class="tag">⏰ 59분 알람</span><h1>매시 59분,<br><em>"오구!" 하고 불러요</em></h1><p class="sub">정각 1분 전, 울릴 시간은 내가 골라요</p></div>
+<div class="p" id="s3"><span class="tag">📅 일정 관리</span><h1>약속은 달력에,<br><em>루틴은 알람에</em></h1><p class="sub">폰 캘린더 일정도 함께 보여요</p></div>
+<div class="p" id="s4"><span class="tag">🤖 AI 활용</span><h1>이 시간에 딱 맞는<br><em>질문 하나</em></h1><p class="sub">내 폰의 AI 앱으로 바로 건네요</p></div>
+<div class="p" id="s5"><span class="tag">🎯 오늘의 미션</span><h1>5분이면 되는<br><em>미션 3개</em></h1><p class="sub">몸 하나, 정리 하나, 머리 하나</p>
+  <div class="chips"><div>🏃 몸<small>찬물 한 컵</small></div><div>🧹 정리<small>스크린샷 10장</small></div><div>🧠 머리<small>한 줄 요약</small></div></div></div>
+<div class="p" id="s6"><span class="tag">⏰ 오구톡 · OGUTALK</span><h1>다음 59분부터<br><em>시작해요</em></h1>
+  <div class="cta">플레이스토어에서 "오구톡"<small>매시 59분, 나를 위한 1분</small></div></div>
+<script>document.getElementById(new URLSearchParams(location.search).get('n') || 's1').classList.add('on')</script>
+</body>
+</html>
