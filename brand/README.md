@@ -10,8 +10,8 @@ ogu-shield.svg      정본. 모든 아이콘이 여기서 나온다
 ogu-shield.png      1024 미리보기
 ```
 
-생성: `python scripts/ogu_shield.py brand c`
-(스크립트에 후보 a~d 가 남아 있다. **c 가 확정본**)
+생성 스크립트(`scripts/ogu_shield.py`)는 2026-12-06 에 지웠다 — 방패를 접었으므로 다시 만들 일이 없다.
+필요하면 git 이력(커밋 f11e9d8)에서 꺼낸다. 후보 a~d 중 c 가 그때의 확정본이었다.
 
 ## 왜 이 모양인가
 
