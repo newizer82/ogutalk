@@ -157,6 +157,16 @@ function LoginModal({ open, onClose, onLogin }) {
           </svg>
           카카오로 시작하기
         </button>
+        {/* 다른 서비스에서 다른 카카오 계정으로 로그인해 두면 그 계정으로 바로 들어간다 — 그때 쓰는 길 */}
+        <button
+          onClick={async () => { try { await signInWithKakao({ switchAccount: true }) } catch(e) { setError(e.message) } }}
+          style={{
+            display: 'block', margin: '8px auto 0', border: 0, background: 'transparent', cursor: 'pointer',
+            color: '#9A9AA0', fontSize: 12, textDecoration: 'underline', padding: 6,
+          }}
+        >
+          다른 카카오 계정으로 로그인
+        </button>
 
         <div style={{ textAlign: 'center', marginTop: 16 }}>
           {authMode === 'login' && (
@@ -192,7 +202,7 @@ export default function App() {
   const [activeTab, setActiveTab] = useState('home')
 
   // 인증 (옵션 — 비로그인도 앱 사용 가능)
-  const { user, loading: authLoading, signOut, deleteAccount } = useAuth()
+  const { user, loading: authLoading, signOut, deleteAccount, signInWithKakao } = useAuth()
   const [loginOpen, setLoginOpen] = useState(false)
   const [localEmail, setLocalEmail] = useState('')
   const isLoggedIn = !!user || !!localEmail
@@ -635,6 +645,14 @@ export default function App() {
     setIsPremium(false)
   }, [user, signOut])
 
+  // 계정 바꾸기 — 로그아웃한 뒤 카카오가 아이디·비밀번호를 다시 묻게 연다
+  const handleSwitchAccount = useCallback(async () => {
+    if (user) await signOut()
+    setLocalEmail('')
+    setIsPremium(false)
+    try { await signInWithKakao({ switchAccount: true }) } catch (e) { console.error('[계정 바꾸기] 실패:', e) }
+  }, [user, signOut, signInWithKakao])
+
   // 계정 삭제 — Edge Function 호출 + 로컬 상태 정리
   const handleDeleteAccount = useCallback(async () => {
     await deleteAccount()
@@ -778,6 +796,7 @@ export default function App() {
             goals={localGoals}
             onLoginOpen={() => setLoginOpen(true)}
             onSignOut={handleSignOut}
+            onSwitchAccount={handleSwitchAccount}
             onDeleteAccount={handleDeleteAccount}
             playSound={playOguSound}
             userId={userId}

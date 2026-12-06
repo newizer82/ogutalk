@@ -42,7 +42,7 @@ export default function SettingsPage({
   volume = 0.8, setVolume,
   vibStrength = 'medium', setVibStrength,
   alarmHours = {}, setAlarmHours,
-  onLoginOpen, onSignOut, onDeleteAccount,
+  onLoginOpen, onSignOut, onSwitchAccount, onDeleteAccount,
   playSound,
   userId = null,
   todoPct = 0,
@@ -107,6 +107,20 @@ export default function SettingsPage({
         {/* 로그인 사용자 — 펼침 메뉴 */}
         {isLoggedIn && profileMenuOpen && (
           <div style={{ marginTop: 14, paddingTop: 14, borderTop: '1px solid rgba(0,0,0,0.035)' }}>
+            {/* 다른 서비스에서 다른 카카오 계정으로 로그인해 두면 그 계정으로 붙는다 — 여기서 바꾼다 */}
+            {onSwitchAccount && (
+              <button
+                onClick={onSwitchAccount}
+                style={{
+                  width: '100%', padding: '10px 12px', borderRadius: 10, cursor: 'pointer', marginBottom: 8,
+                  border: '1px solid rgba(0,0,0,0.08)', background: '#FFFFFF',
+                  color: '#3A3A3E', fontSize: 13, fontWeight: 700,
+                  display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6,
+                }}
+              >
+                <span>🔄</span> 다른 카카오 계정으로 바꾸기
+              </button>
+            )}
             <button
               onClick={onSignOut}
               style={{

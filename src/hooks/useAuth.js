@@ -125,13 +125,20 @@ export function useAuth() {
     return data
   }
 
-  async function signInWithKakao() {
+  /**
+   * switchAccount — "다른 카카오 계정으로" 를 눌렀을 때만 true.
+   * 로그인 창은 폰의 크롬 탭이라 크롬에 남은 카카오 세션으로 묻지 않고 들어간다 (평소엔 이게 편하다).
+   * 다른 서비스에서 다른 카카오 계정으로 로그인해 두면 그 계정으로 붙어 버려 원래 계정으로 돌아올 길이
+   * 없었다 (실기기) → 그때만 아이디·비밀번호를 다시 묻는다. 매번 묻게 하면 불편하다 (대표 결정)
+   */
+  async function signInWithKakao({ switchAccount = false } = {}) {
     if (IS_NATIVE) {
       const { data, error } = await supabase.auth.signInWithOAuth({
         provider: 'kakao',
         options: {
           redirectTo: 'com.ogutalk.app://login-callback',
           skipBrowserRedirect: true,
+          ...(switchAccount && { queryParams: { prompt: 'login' } }),
         },
       })
       if (error) throw error
@@ -148,7 +155,12 @@ export function useAuth() {
       // 웹: 일반 OAuth 리다이렉트
       const { data, error } = await supabase.auth.signInWithOAuth({
         provider: 'kakao',
-        options: { redirectTo: window.location.origin + '/auth/callback' },
+        options: {
+          redirectTo: window.location.origin + '/auth/callback',
+          // 웹은 카카오톡 인앱 브라우저에서도 열린다 — 거기선 prompt=login 이 지원되지 않아
+          // 로그인된 계정이 둘 이상일 때 고르게 하는 select_account 를 쓴다
+          ...(switchAccount && { queryParams: { prompt: 'select_account' } }),
+        },
       })
       if (error) throw error
       return data
