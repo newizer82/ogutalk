@@ -174,7 +174,7 @@ public class MainActivity extends BridgeActivity {
                 NotificationManager.IMPORTANCE_HIGH
             );
             hourCh.setGroup(CHANNEL_HOUR_GROUP);
-            hourCh.setDescription("\"오구오구, " + h + "시!\" 음성 안내");
+            hourCh.setDescription(h + "시 정각을 알려주는 시간 안내 음성");
             hourCh.enableVibration(true);
             hourCh.setVibrationPattern(strongPattern);
             hourCh.setBypassDnd(true);

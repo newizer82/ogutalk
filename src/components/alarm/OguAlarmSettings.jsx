@@ -96,8 +96,9 @@ export default function OguAlarmSettings({
           {/* 시간 안내 음성 — 시각마다 다른 음원을 쓰므로 알림 채널도 시각별로 따로 있다 */}
           <div style={{ display: 'flex', gap: 8, marginBottom: 10 }}>
             {[
-              { on: true,  label: '🗣 오구오구, ○시!', desc: '시간을 말해줘요' },
-              { on: false, label: '📳 오구 오구~~',     desc: '기본 알림음' },
+              // '오구오구'는 타인의 9류 등록상표(40-1528041)라 옵션 이름으로 쓰지 않는다 (음성 자체는 유지)
+              { on: true,  label: '🗣 시간 안내 음성', desc: '다음 정각을 목소리로 알려줘요' },
+              { on: false, label: '📳 오구 알림음',    desc: '기본 알림음' },
             ].map(opt => (
               <button
                 key={String(opt.on)}
@@ -132,7 +133,7 @@ export default function OguAlarmSettings({
           >
             <span style={{ fontSize: 22, lineHeight: 1, flexShrink: 0 }}>{hourVoice ? '🗣' : '📳'}</span>
             <span style={{ fontSize: 14, fontWeight: 800, flex: 1, textAlign: 'left' }}>
-              {hourVoice ? `오구오구, ${((new Date().getHours() + 1) % 12) || 12}시!` : '오구 오구~~'}
+              {hourVoice ? `${((new Date().getHours() + 1) % 12) || 12}시 안내 음성` : '오구 알림음'}
             </span>
             <span style={{ fontSize: 11, opacity: 0.7, flexShrink: 0 }}>▶ 미리듣기</span>
           </button>
